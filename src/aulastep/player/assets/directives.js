@@ -70,7 +70,8 @@ function renderTextQuestion(segment, ctx) {
     : el("input", { class: "input answer", type: isNumeric ? "number" : "text", step: "any" });
   field.setAttribute("aria-label", "Tu respuesta");
   const hint = isLong ? el("p", { class: "char-hint", text: "0 caracteres" }) : null;
-  wrapper.append(field, hint);
+  wrapper.append(field);
+  if (hint) wrapper.append(hint);
 
   ctx.store.getAnswer(segment.id).then((answer) => {
     if (answer?.value !== undefined && answer?.value !== null) field.value = answer.value;
