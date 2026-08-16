@@ -64,6 +64,12 @@ export function computeProgress(activity, answers, states, files) {
 }
 
 /* -------------------------------------------------------------- router */
+export function stepIdFromHash(activity) {
+  const match = location.hash.match(/^#\/paso\/([a-z0-9-]+)$/);
+  if (match && activity.steps.some((step) => step.id === match[1])) return match[1];
+  return null;
+}
+
 export class Router extends EventTarget {
   constructor(activity) {
     super();
@@ -80,9 +86,7 @@ export class Router extends EventTarget {
   }
 
   currentStepId() {
-    const match = location.hash.match(/^#\/paso\/([a-z0-9-]+)$/);
-    if (match && this.index.has(match[1])) return match[1];
-    return this.activity.steps[0]?.id || null;
+    return stepIdFromHash(this.activity) || this.activity.steps[0]?.id || null;
   }
 
   go(stepId) {

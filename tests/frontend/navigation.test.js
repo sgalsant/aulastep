@@ -1,7 +1,7 @@
 /* Pruebas puras de navigation.js: progreso y política de modos. */
 import { describe, expect, it } from "vitest";
 
-import { NavPolicy, computeProgress } from "../../src/aulastep/player/assets/navigation.js";
+import { NavPolicy, computeProgress, stepIdFromHash } from "../../src/aulastep/player/assets/navigation.js";
 
 const ACTIVITY = {
   steps: [
@@ -145,5 +145,29 @@ describe("Router (ciclo de vida)", () => {
       globalThis.window.dispatchEvent(new Event("hashchange"));
       expect(renders).toBe(1); // con el bug de acumulación serían 2
     });
+  });
+});
+
+describe("stepIdFromHash", () => {
+  it("recupera un paso válido para restaurarlo tras una recarga", () => {
+    const previousLocation = globalThis.location;
+    globalThis.location = { hash: "#/paso/dos" };
+
+    try {
+      expect(stepIdFromHash(ACTIVITY)).toBe("dos");
+    } finally {
+      globalThis.location = previousLocation;
+    }
+  });
+
+  it("ignora hashes que no pertenecen a la actividad", () => {
+    const previousLocation = globalThis.location;
+    globalThis.location = { hash: "#/paso/inexistente" };
+
+    try {
+      expect(stepIdFromHash(ACTIVITY)).toBeNull();
+    } finally {
+      globalThis.location = previousLocation;
+    }
   });
 });

@@ -45,12 +45,15 @@ aulastep init mi-practica
 
 # 2. Edita actividad.yml y los Markdown de mi-practica/pasos/
 
-# 3. Previsualiza en local con recarga automática
-aulastep preview mi-practica
+# 3. Entra en la actividad y previsualízala con recarga automática
+cd mi-practica
+aulastep .
+# Equivale a: aulastep preview .
+# La pestaña se recarga automáticamente al guardar cambios válidos.
 
 # 4. Valida y compila la web estática
-aulastep validate mi-practica
-aulastep build mi-practica            # genera mi-practica/dist/
+aulastep validate .
+aulastep build .            # genera dist/
 
 # 5. Consulta la estructura detectada
 aulastep inspect mi-practica
@@ -62,6 +65,21 @@ aulastep grade mi-practica entregas/ --output informe
 La carpeta `dist/` resultante es autosuficiente: súbela a GitHub Pages, a un
 Moodle como recurso HTML o compártela por USB. Las rutas son relativas, así que
 funciona igualmente bajo una subruta (`https://usuario.github.io/repo/`).
+
+## Publicar en actividades-aula
+
+Si defines `AULASTEP_ACTIVITIES_REPOSITORY` con la ruta del repositorio
+`actividades-aula`, publica o actualiza la actividad abierta con:
+
+```bash
+cd mi-practica
+aulastep publish .
+```
+
+El comando delega en el publicador del repositorio: valida la actividad, la
+versiona en `main`, actualiza su sitio en `gh-pages` y hace `push` de ambas
+ramas. Conserva `actividad.id` e incrementa `actividad.version` antes de
+actualizar una actividad publicada.
 
 ## Estructura de una actividad
 

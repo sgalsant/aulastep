@@ -55,9 +55,8 @@ test.describe("Recorrido del alumno", () => {
     await page.getByRole("button", { name: "Siguiente →" }).click();
     await expect(page.getByRole("heading", { name: "IP estática del servidor" })).toBeVisible();
 
-    // Recarga: debe ofrecer continuar y conservar lo respondido.
+    // Recarga: conserva el paso actual y el trabajo sin volver a la portada.
     await page.reload();
-    await page.getByRole("button", { name: "Continuar mi trabajo" }).click();
     await expect(page.getByRole("heading", { name: "IP estática del servidor" })).toBeVisible();
     await page.locator(".step-rail").getByRole("button", { name: /Presentación/ }).click();
     await expect(page.locator("#item-previo-que-es-dhcp textarea")).toHaveValue(/Reparte IPs/);
