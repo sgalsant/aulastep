@@ -19,6 +19,7 @@ import {
   allInteractiveIds,
   computeProgress,
   renderRail,
+  stepIdFromHash,
 } from "./navigation.js";
 import { SaveIndicator, Store, autosaveDebounce } from "./storage.js";
 import { confirmModal, el, enhanceCodeBlocks, enhanceSolutions, formatDate, openModal, toast } from "./ui.js";
@@ -442,7 +443,10 @@ async function enterShell(startStepId) {
   state.router.addEventListener("navigate", (event) => renderStep(event.detail.stepId));
 
   await refreshProgress();
-  const target = startStepId || meta?.currentStepId || state.activity.steps[0].id;
+  const target = stepIdFromHash(state.activity)
+    || startStepId
+    || meta?.currentStepId
+    || state.activity.steps[0].id;
   // go() renderiza exactamente una vez: emite en síncrono si el hash ya es el
   // destino, o vía hashchange si lo cambia. No repetir el render aquí.
   state.router.go(target);
@@ -661,7 +665,11 @@ async function boot() {
   state.store = await Store.open(state.activity.activity.id);
   const meta = await state.store.getMeta();
   applyTheme(meta?.theme || state.activity.activity.tema);
-  showStart();
+  if (meta?.student && stepIdFromHash(state.activity)) {
+    enterShell();
+  } else {
+    showStart();
+  }
 }
 
 boot();

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 from typing import Annotated
 
@@ -28,12 +31,34 @@ console = Console()
 RutaActividad = Annotated[
     Path, typer.Argument(help="Carpeta de la actividad (contiene actividad.yml).")
 ]
+REPOSITORIO_ACTIVIDADES_ENV = "AULASTEP_ACTIVITIES_REPOSITORY"
 
 
 def _print_report(report: Report) -> None:
     for issue in report.issues:
         style = "red" if issue.level.value == "error" else "yellow"
         console.print(f"[{style}]{issue}[/{style}]")
+
+
+def _publish_activity(source: Path, repository: Path | None) -> None:
+    repository_value = str(repository) if repository else os.environ.get(REPOSITORIO_ACTIVIDADES_ENV)
+    if not repository_value:
+        console.print(
+            f"[red]Define {REPOSITORIO_ACTIVIDADES_ENV} o usa --repository para publicar una actividad.[/red]"
+        )
+        raise typer.Exit(2)
+
+    script = Path(repository_value).expanduser().resolve() / "scripts" / "publicar_actividad.py"
+    if not script.is_file():
+        console.print(f"[red]No se encontró el publicador en {script}.[/red]")
+        raise typer.Exit(2)
+
+    try:
+        subprocess.run(
+            [sys.executable, str(script), "publicar", str(source.resolve())], check=True
+        )
+    except subprocess.CalledProcessError as exc:
+        raise typer.Exit(exc.returncode) from exc
 
 
 @app.command()
@@ -116,7 +141,7 @@ def grade(
 def publish(
     carpeta: Annotated[
         Path,
-        typer.Argument(help="Carpeta que contiene actividades (subcarpetas con actividad.yml)."),
+        typer.Argument(help="Carpeta de una actividad o de un catálogo de actividades."),
     ],
     output: Annotated[
         Path, typer.Option("--output", "-o", help="Carpeta de salida del sitio.")
@@ -127,9 +152,16 @@ def publish(
     title: Annotated[
         str, typer.Option("--title", help="Título del índice de actividades.")
     ] = "Actividades",
+    repository: Annotated[
+        Path | None,
+        typer.Option("--repository", help="Repositorio actividades-aula para publicar una actividad individual."),
+    ] = None,
 ) -> None:
-    """Compila TODAS las actividades de una carpeta, cada una en su subcarpeta,
-    y genera un índice raíz con enlaces. Pensado para GitHub Pages."""
+    """Publica una actividad individual o compila un catálogo de actividades."""
+    if (carpeta / "actividad.yml").is_file():
+        _publish_activity(carpeta, repository)
+        return
+
     report, site = run_publish(carpeta, output=output, clean=clean, title=title)
     _print_report(report)
     if site is None:
@@ -174,5 +206,13 @@ def inspect(ruta: RutaActividad) -> None:
     console.print(table)
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Ejecuta la CLI, con `aulastep .` como atajo de previsualización."""
+    if sys.argv[1:] == ["."]:
+        run_preview(Path("."))
+        return
     app()
+
+
+if __name__ == "__main__":
+    main()

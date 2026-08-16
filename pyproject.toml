@@ -30,7 +30,7 @@ dev = [
 ]
 
 [project.scripts]
-aulastep = "aulastep.cli:app"
+aulastep = "aulastep.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/aulastep"]
